@@ -1,6 +1,8 @@
 // Seed inicial: atlética Medusa, usuário admin e dados de exemplo.
 // Execute com: npx prisma db seed
 // É idempotente: pode rodar mais de uma vez sem duplicar dados.
+// Com --opcional (usado no build da Vercel), apenas avisa e sai sem erro
+// quando SEED_ADMIN_EMAIL ou SEED_ADMIN_PASSWORD não estão definidos.
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -18,6 +20,10 @@ async function main() {
   const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
   const senha = process.env.SEED_ADMIN_PASSWORD;
   if (!email || !senha) {
+    if (process.argv.includes("--opcional")) {
+      console.log("Seed ignorado: SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD não definidos.");
+      return;
+    }
     throw new Error("Defina SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD antes de rodar o seed.");
   }
   if (senha.length < 8) {

@@ -4,7 +4,21 @@ Sistema de vendas para atléticas universitárias: loja online (sem login para o
 
 Stack: Next.js 16 (App Router) + TypeScript, Tailwind CSS 4, Prisma 7 com PostgreSQL, zod.
 
-> O passo a passo completo de deploy na Vercel entra na etapa 6. Abaixo, só o necessário para rodar localmente.
+## Publicar na Vercel (sem instalar nada no computador)
+
+1. Entre em https://vercel.com com a sua conta do GitHub.
+2. Clique em **Add New > Project** e importe o repositório `loja-atletica`.
+3. Em **Environment Variables**, cadastre:
+   - `SESSION_SECRET`: um texto aleatório com mais de 32 caracteres
+   - `PAYMENT_MODE`: `mock`
+   - `SEED_ADMIN_EMAIL`: o e-mail do admin
+   - `SEED_ADMIN_PASSWORD`: a senha do admin (mínimo 8 caracteres)
+4. Clique em **Deploy**. Este primeiro deploy falha, porque ainda não existe banco. É esperado.
+5. No projeto, abra a aba **Storage**, clique em **Create Database**, escolha **Neon (Postgres)** e conecte ao projeto. A Vercel cria `DATABASE_URL` e `DATABASE_URL_UNPOOLED` sozinha.
+6. Abra a aba **Deployments**, clique nos três pontos do último deploy e em **Redeploy**.
+7. Quando terminar, acesse `https://SEU-PROJETO.vercel.app/medusa`.
+
+O build cria as tabelas (`prisma migrate deploy`) e roda o seed automaticamente: a atlética Medusa, o admin e os produtos de exemplo. O seed não duplica dados se rodar de novo.
 
 ## Rodar localmente
 
