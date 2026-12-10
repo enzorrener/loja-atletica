@@ -73,7 +73,7 @@ export default async function CatalogoPage({ params }: PageProps<"/[slug]">) {
             <li key={p.id}>
               <Link
                 href={`/${atletica.slug}/produto/${p.id}`}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-slate-300 hover:shadow-md active:scale-[0.99]"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-superficie shadow-sm transition hover:border-slate-300 hover:shadow-md active:scale-[0.99]"
               >
                 <FotoProduto src={p.fotos[0]} alt={p.nome} className="aspect-square w-full" />
                 <div className="flex flex-1 flex-col gap-1 p-3">

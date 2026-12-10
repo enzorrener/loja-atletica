@@ -5,7 +5,7 @@ export function Rodape({ slug }: { slug: string }) {
     utm_campaign: "atleticas",
   });
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
+    <footer className="mt-auto border-t border-slate-200 bg-superficie py-5 text-center text-xs text-slate-500">
       Feito por{" "}
       <a
         href={`https://ozneai.com/?${params.toString()}`}

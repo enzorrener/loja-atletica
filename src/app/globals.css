@@ -3,14 +3,70 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  --superficie: #ffffff;
   /* Sobrescrita por atlética no layout da loja e do painel */
   --cor-primaria: #15803d;
+}
+
+/*
+ * Modo noturno (padrão). O atributo data-tema fica no <html> e é aplicado
+ * antes da primeira pintura por um script no <head> (ver app/layout.tsx).
+ * Em vez de repetir "dark:" em cada classe, as variáveis de cor do Tailwind
+ * são remapeadas: a escala slate é invertida e os tons claros de status
+ * viram tons escuros.
+ */
+[data-tema="escuro"] {
+  color-scheme: dark;
+  --background: #0b1120;
+  --foreground: #e2e8f0;
+  --superficie: #131c2e;
+
+  --color-slate-50: #172033;
+  --color-slate-100: #1c2638;
+  --color-slate-200: #29354a;
+  --color-slate-300: #3b475c;
+  --color-slate-400: #5b6880;
+  --color-slate-500: #8b98ad;
+  --color-slate-600: #a3afc2;
+  --color-slate-700: #c3ccda;
+  --color-slate-800: #dbe2ec;
+  --color-slate-900: #f1f5f9;
+
+  --color-green-50: #0e2618;
+  --color-green-100: #12331f;
+  --color-green-200: #1d5233;
+  --color-green-700: #4ade80;
+  --color-green-800: #86efac;
+
+  --color-amber-50: #2a210f;
+  --color-amber-100: #382b0e;
+  --color-amber-200: #5a4413;
+  --color-amber-400: #b7791f;
+  --color-amber-700: #fbbf24;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+
+  --color-red-50: #2c1216;
+  --color-red-100: #3d161b;
+  --color-red-600: #ef4444;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+
+  --color-blue-50: #0f1d33;
+  --color-blue-200: #1f3a60;
+  --color-blue-900: #bfdbfe;
+}
+
+/* No escuro, textos na cor da atlética ficam mais claros para manter o contraste. */
+[data-tema="escuro"] .text-primaria {
+  color: color-mix(in oklab, var(--cor-primaria) 55%, white);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primaria: var(--cor-primaria);
+  --color-superficie: var(--superficie);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -28,17 +84,17 @@ body {
   @apply btn bg-primaria text-white hover:brightness-110 active:brightness-95;
 }
 @utility btn-secundario {
-  @apply btn border border-slate-300 bg-white text-slate-800 hover:bg-slate-50;
+  @apply btn border border-slate-300 bg-superficie text-slate-800 hover:bg-slate-50;
 }
 @utility btn-perigo {
-  @apply btn bg-red-600 text-white hover:bg-red-700;
+  @apply btn bg-red-600 text-white hover:brightness-110;
 }
 @utility campo {
-  @apply block w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-900 outline-none focus:border-primaria focus:ring-2 focus:ring-primaria/30;
+  @apply block w-full rounded-xl border border-slate-300 bg-superficie px-3 py-3 text-base text-slate-900 outline-none focus:border-primaria focus:ring-2 focus:ring-primaria/30;
 }
 @utility rotulo {
   @apply mb-1 block text-sm font-medium text-slate-700;
 }
 @utility cartao {
-  @apply rounded-2xl border border-slate-200 bg-white p-4 shadow-sm;
+  @apply rounded-2xl border border-slate-200 bg-superficie p-4 shadow-sm;
 }

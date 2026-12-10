@@ -171,7 +171,7 @@ export function PainelPagamento(props: Props) {
             <img
               src={`data:image/png;base64,${cobranca.pixQrBase64}`}
               alt="QR Code do Pix"
-              className="h-56 w-56 rounded-xl border border-slate-200 bg-white p-2"
+              className="h-56 w-56 rounded-xl border border-slate-200 bg-[#ffffff] p-2"
             />
           )}
           <div className="w-full">
@@ -253,7 +253,7 @@ function OpcaoMetodo({
       onClick={onClick}
       aria-pressed={ativo}
       className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border-2 p-3 transition ${
-        ativo ? "border-primaria bg-primaria/5 text-slate-900" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+        ativo ? "border-primaria bg-primaria/5 text-slate-900" : "border-slate-200 bg-superficie text-slate-700 hover:border-slate-300"
       }`}
     >
       <span className={ativo ? "text-primaria" : "text-slate-500"}>{icone}</span>

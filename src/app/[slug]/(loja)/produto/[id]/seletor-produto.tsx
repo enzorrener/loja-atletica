@@ -131,7 +131,7 @@ export function SeletorProduto({ slug, produto }: { slug: string; produto: Produ
                   className={`min-h-11 rounded-xl border px-4 text-sm font-semibold transition ${
                     modelo === m
                       ? "border-primaria bg-primaria text-white"
-                      : "border-slate-300 bg-white text-slate-800 hover:border-slate-400"
+                      : "border-slate-300 bg-superficie text-slate-800 hover:border-slate-400"
                   }`}
                 >
                   {m}
@@ -159,7 +159,7 @@ export function SeletorProduto({ slug, produto }: { slug: string; produto: Produ
                   className={`min-h-11 min-w-12 rounded-xl border px-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400 disabled:line-through ${
                     variacaoId === v.id
                       ? "border-primaria bg-primaria text-white"
-                      : "border-slate-300 bg-white text-slate-800 hover:border-slate-400"
+                      : "border-slate-300 bg-superficie text-slate-800 hover:border-slate-400"
                   }`}
                 >
                   {v.tamanho}
@@ -171,7 +171,7 @@ export function SeletorProduto({ slug, produto }: { slug: string; produto: Produ
 
         <div>
           <span className="rotulo">Quantidade</span>
-          <div className="inline-flex items-center rounded-xl border border-slate-300 bg-white">
+          <div className="inline-flex items-center rounded-xl border border-slate-300 bg-superficie">
             <button
               type="button"
               onClick={() => setQuantidade((q) => Math.max(1, q - 1))}
@@ -213,7 +213,7 @@ export function SeletorProduto({ slug, produto }: { slug: string; produto: Produ
         )}
 
         {/* Botão fixo no celular; normal no computador */}
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-superficie/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
           {aviso && <p className="mb-2 text-center text-sm font-medium text-red-600">{aviso}</p>}
           <button type="button" onClick={adicionar} className="btn-primario w-full py-3.5 text-base">
             Adicionar {formatarReais(produto.precoCentavos * quantidade)}
