@@ -5,6 +5,7 @@
 //
 // Requisitos: sistema rodando com PAYMENT_MODE=mock, banco com o seed e Playwright.
 // Uso: node scripts/gerar-vitrine.cjs http://localhost:3000 caminho/da/saida [slug]
+// Com SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD definidos, captura também o painel.
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium, devices } = require("playwright");
@@ -35,6 +36,7 @@ function rotaVitrine(rota) {
   return rota
     .split("?")[0]
     .replace(/\/(pagamento|confirmado)\/[^/]+/, "/$1/exemplo")
+    .replace(/\/admin\/pedidos\/[^/]+/, "/admin/pedidos/exemplo")
     .replace(/\/$/, "");
 }
 
@@ -126,6 +128,33 @@ async function salvar(page, titulo, descricao) {
   await page.getByRole("button", { name: "Consultar" }).click();
   await page.getByText("Ainda não retirado").waitFor();
   await salvar(page, "Consultar meu pedido", "O aluno informa número e WhatsApp e vê o status.");
+
+  const email = process.env.SEED_ADMIN_EMAIL;
+  const senha = process.env.SEED_ADMIN_PASSWORD;
+  if (email && senha) {
+    await ir(`/${slug}/admin/login`);
+    await salvar(page, "Painel: login", "Acesso da diretoria com e-mail e senha.");
+    await page.getByLabel("E-mail").fill(email);
+    await page.getByLabel("Senha").fill(senha);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await page.waitForURL(new RegExp(`/${slug}/admin$`));
+    await page.waitForLoadState("networkidle");
+    await salvar(page, "Painel: início", "Arrecadado, pedidos pagos, aguardando e cancelados do lote.");
+    await ir(`/${slug}/admin/pedidos`);
+    await salvar(page, "Painel: pedidos", "Busca por nome, WhatsApp ou número e filtros.");
+    await page.locator(`a[href^="/${slug}/admin/pedidos/"]`).first().click();
+    await page.waitForURL(/admin\/pedidos\/.+/);
+    await page.waitForLoadState("networkidle");
+    await salvar(page, "Painel: detalhe do pedido", "Comprador, itens, histórico de pagamento e ações.");
+    await ir(`/${slug}/admin/produtos`);
+    await salvar(page, "Painel: produtos", "Lista de produtos com situação, lote e vendidos.");
+    await page.locator(`a[href^="/${slug}/admin/produtos/c"]`).first().click();
+    await page.waitForURL(/admin\/produtos\/.+/);
+    await page.waitForLoadState("networkidle");
+    await salvar(page, "Painel: editar produto", "Fotos, preço, lote e variações (modelo e tamanho).");
+    await ir(`/${slug}/admin/lotes`);
+    await salvar(page, "Painel: lotes", "Períodos de venda e situação de cada lote.");
+  }
 
   await navegador.close();
 

@@ -1,4 +1,5 @@
 "use client";
+import { enviarSemLimpar } from "@/lib/enviar-sem-limpar";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { formatarDataHora, formatarReais, formatarWhatsapp } from "@/lib/format";
@@ -15,7 +16,7 @@ export function ConsultaPedido({ slug, numeroInicial }: { slug: string; numeroIn
 
   return (
     <div className="flex flex-col gap-4">
-      <form action={acao} className="cartao flex flex-col gap-4">
+      <form onSubmit={(e) => enviarSemLimpar(e, acao)} className="cartao flex flex-col gap-4">
         <div>
           <label htmlFor="numero" className="rotulo">
             Número do pedido
@@ -102,3 +103,4 @@ export function ConsultaPedido({ slug, numeroInicial }: { slug: string; numeroIn
     </div>
   );
 }
+

@@ -20,6 +20,21 @@ Stack: Next.js 16 (App Router) + TypeScript, Tailwind CSS 4, Prisma 7 com Postgr
 
 O build cria as tabelas (`prisma migrate deploy`) e roda o seed automaticamente: a atlética Medusa, o admin e os produtos de exemplo. O seed não duplica dados se rodar de novo.
 
+## Painel administrativo
+
+Acesse `/{slug}/admin` (ex.: `/medusa/admin`) com o e-mail e a senha definidos em
+`SEED_ADMIN_EMAIL` e `SEED_ADMIN_PASSWORD`. Não existe cadastro público de admin.
+
+- **Início:** arrecadado (só pagos), pedidos do lote, pagos, aguardando e cancelados, últimos pedidos.
+- **Pedidos:** busca por nome, WhatsApp ou número; filtros por pagamento, retirada e lote.
+  No detalhe: marcar como pago manualmente (com observação), marcar retirada, cancelar e observações.
+- **Produtos:** cadastro com fotos (reduzidas no navegador antes do envio), preço, lote e variações.
+  Produto com vendas não pode ser excluído, apenas desativado.
+- **Lotes:** abertura, fechamento e situação. Só um lote aberto por vez; fecha sozinho na data.
+
+Toda ação manual fica registrada em `LogAdmin`. A sessão dura 7 dias (cookie httpOnly assinado
+com `SESSION_SECRET`). O login bloqueia por 15 minutos após 5 senhas erradas para o mesmo e-mail.
+
 ## Rodar localmente
 
 1. Requisitos: Node.js 20+ e um PostgreSQL acessível.
@@ -61,7 +76,9 @@ O branch `gh-pages` guarda uma vitrine: cópia das telas reais capturadas durant
 simulada. Para gerar de novo, com o sistema rodando em `PAYMENT_MODE=mock` e o Playwright instalado:
 
 ```bash
-node scripts/gerar-vitrine.cjs http://localhost:3000 ./vitrine medusa
+SEED_ADMIN_EMAIL=... SEED_ADMIN_PASSWORD=... node scripts/gerar-vitrine.cjs http://localhost:3000 ./vitrine medusa
 ```
+
+Com as variáveis do admin, a vitrine inclui também as telas do painel.
 
 Depois publique o conteúdo da pasta `vitrine` no branch `gh-pages`.

@@ -89,3 +89,64 @@ export const IconeSol = ({ className = "h-5 w-5" }: P) => (
     <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
   </svg>
 );
+export const IconeCasa = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M3 11l9-7 9 7M5 10v10h14V10" />
+  </svg>
+);
+export const IconeLista = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+  </svg>
+);
+export const IconeEtiqueta = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M3 12V4h8l10 10-8 8L3 12Z" />
+    <circle cx="7.5" cy="8.5" r="1.5" />
+  </svg>
+);
+export const IconeCaixa = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M3 7l9-4 9 4-9 4-9-4ZM3 7v10l9 4 9-4V7M12 11v10" />
+  </svg>
+);
+export const IconeMenu = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </svg>
+);
+export const IconeSair = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3" />
+  </svg>
+);
+export const IconeLoja = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 9l1-5h14l1 5M4 9h16v11H4V9ZM9 20v-6h6v6" />
+  </svg>
+);
+export const IconeFechar = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </svg>
+);
+export const IconeSoma = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M18 5H6l6 7-6 7h12" />
+  </svg>
+);
+export const IconeCheckLista = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M9 6h12M9 12h12M9 18h12M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17" />
+  </svg>
+);
+export const IconeDownload = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+  </svg>
+);
+export const IconeUpload = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M12 20V9M7 14l5-5 5 5M5 4h14" />
+  </svg>
+);
