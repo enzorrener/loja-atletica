@@ -53,3 +53,15 @@ O build cria as tabelas (`prisma migrate deploy`) e roda o seed automaticamente:
 | `npm run db:migrate` | Cria uma nova migration a partir do schema |
 | `npm run db:seed` | Cria a atlética Medusa, o admin e os produtos de exemplo |
 | `npm run typecheck` | Checagem de tipos |
+
+## Vitrine no GitHub Pages
+
+O GitHub Pages só hospeda arquivos estáticos, então ele não roda o sistema (servidor e banco).
+O branch `gh-pages` guarda uma vitrine: cópia das telas reais capturadas durante uma compra
+simulada. Para gerar de novo, com o sistema rodando em `PAYMENT_MODE=mock` e o Playwright instalado:
+
+```bash
+node scripts/gerar-vitrine.cjs http://localhost:3000 ./vitrine medusa
+```
+
+Depois publique o conteúdo da pasta `vitrine` no branch `gh-pages`.

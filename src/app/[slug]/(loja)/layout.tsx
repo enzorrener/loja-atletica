@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { exigirAtletica } from "@/lib/atletica";
 import { Rodape } from "@/components/rodape";
+import { BotaoCarrinho } from "@/components/loja/botao-carrinho";
 
 export default async function LojaLayout({ children, params }: LayoutProps<"/[slug]">) {
   const { slug } = await params;
@@ -21,6 +22,15 @@ export default async function LojaLayout({ children, params }: LayoutProps<"/[sl
             )}
             <span className="truncate text-base font-bold">{atletica.nome}</span>
           </Link>
+          <nav className="flex shrink-0 items-center gap-1">
+            <Link
+              href={`/${atletica.slug}/pedido`}
+              className="hidden rounded-full px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:block"
+            >
+              Meu pedido
+            </Link>
+            <BotaoCarrinho slug={atletica.slug} />
+          </nav>
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-5">{children}</main>

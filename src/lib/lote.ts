@@ -21,6 +21,19 @@ export async function sincronizarLotes(atleticaId: string) {
     where: { atleticaId, status: StatusLote.ABERTO, fechaEm: { lte: new Date() } },
     data: { status: StatusLote.FECHADO },
   });
+  // Pedidos não pagos de lotes encerrados há mais de 1 hora expiram.
+  // A folga cobre um Pix gerado pouco antes do fechamento.
+  await prisma.pedido.updateMany({
+    where: {
+      atleticaId,
+      statusPagamento: { in: ["PENDENTE", "RECUSADO"] },
+      lote: {
+        status: { not: StatusLote.ABERTO },
+        fechaEm: { lte: new Date(Date.now() - 60 * 60 * 1000) },
+      },
+    },
+    data: { statusPagamento: "EXPIRADO" },
+  });
 }
 
 /** Lote aberto para vendas agora (status ABERTO e dentro do período). */
