@@ -1,0 +1,248 @@
+// Schema da Loja da Atlética.
+// Regras gerais:
+// - Todo valor monetário é inteiro em centavos.
+// - Todo dado pertence a uma Atletica e toda consulta filtra por atleticaId.
+// - Pedidos nunca são apagados: cancelamento é apenas mudança de status.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PapelAdmin {
+  ADMIN
+  DIRETOR
+}
+
+enum StatusLote {
+  RASCUNHO
+  ABERTO
+  FECHADO
+  NO_FORNECEDOR
+  NA_ATLETICA
+  CONCLUIDO
+}
+
+enum StatusPagamento {
+  PENDENTE
+  PAGO
+  RECUSADO
+  EXPIRADO
+  CANCELADO
+}
+
+enum FormaPagamento {
+  PIX
+  CARTAO
+}
+
+enum ProvedorPagamento {
+  MOCK
+  MERCADOPAGO
+  MANUAL
+}
+
+enum StatusRegistroPagamento {
+  PENDENTE
+  APROVADO
+  RECUSADO
+  EXPIRADO
+  CANCELADO
+  REEMBOLSADO
+}
+
+model Atletica {
+  id              String   @id @default(cuid())
+  nome            String
+  slug            String   @unique
+  // Prefixo usado no número do pedido (ex.: MED -> MED-0001)
+  prefixoPedido   String
+  // Contador usado para gerar o número sequencial do pedido
+  sequenciaPedido Int      @default(0)
+  logoUrl         String?
+  corPrimaria     String   @default("#16a34a")
+  whatsappContato String?
+  criadoEm        DateTime @default(now())
+
+  usuarios UsuarioAdmin[]
+  lotes    Lote[]
+  produtos Produto[]
+  pedidos  Pedido[]
+  logs     LogAdmin[]
+}
+
+model UsuarioAdmin {
+  id         String     @id @default(cuid())
+  atleticaId String
+  nome       String
+  email      String     @unique
+  senhaHash  String
+  papel      PapelAdmin @default(ADMIN)
+  criadoEm   DateTime   @default(now())
+
+  atletica Atletica   @relation(fields: [atleticaId], references: [id])
+  logs     LogAdmin[]
+
+  @@index([atleticaId])
+}
+
+model Lote {
+  id         String     @id @default(cuid())
+  atleticaId String
+  nome       String
+  abreEm     DateTime
+  fechaEm    DateTime
+  status     StatusLote @default(RASCUNHO)
+  criadoEm   DateTime   @default(now())
+
+  atletica Atletica  @relation(fields: [atleticaId], references: [id])
+  produtos Produto[]
+  pedidos  Pedido[]
+
+  @@index([atleticaId, status])
+}
+
+model Produto {
+  id            String   @id @default(cuid())
+  atleticaId    String
+  loteId        String?
+  nome          String
+  descricao     String   @default("")
+  precoCentavos Int
+  fotos         String[]
+  ativo         Boolean  @default(true)
+  criadoEm      DateTime @default(now())
+  atualizadoEm  DateTime @updatedAt
+
+  atletica  Atletica   @relation(fields: [atleticaId], references: [id])
+  lote      Lote?      @relation(fields: [loteId], references: [id], onDelete: SetNull)
+  variacoes Variacao[]
+
+  @@index([atleticaId, loteId])
+}
+
+model Variacao {
+  id        String  @id @default(cuid())
+  produtoId String
+  modelo    String
+  tamanho   String
+  ativo     Boolean @default(true)
+  ordem     Int     @default(0)
+
+  produto Produto      @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+  itens   ItemPedido[]
+
+  @@unique([produtoId, modelo, tamanho])
+}
+
+model Pedido {
+  id              String          @id @default(cuid())
+  atleticaId      String
+  loteId          String
+  numero          String
+  nomeComprador   String
+  whatsapp        String
+  email           String?
+  curso           String
+  totalCentavos   Int
+  statusPagamento StatusPagamento @default(PENDENTE)
+  formaPagamento  FormaPagamento?
+  pagoEm          DateTime?
+  retirado        Boolean         @default(false)
+  retiradoEm      DateTime?
+  observacoes     String?
+  criadoEm        DateTime        @default(now())
+  atualizadoEm    DateTime        @updatedAt
+
+  atletica   Atletica     @relation(fields: [atleticaId], references: [id])
+  lote       Lote         @relation(fields: [loteId], references: [id])
+  itens      ItemPedido[]
+  pagamentos Pagamento[]
+
+  @@unique([atleticaId, numero])
+  @@index([atleticaId, loteId, statusPagamento])
+  @@index([atleticaId, whatsapp])
+}
+
+// Cópia dos dados do produto no momento da compra, para que a exportação
+// continue correta mesmo se o produto for editado ou desativado depois.
+model ItemPedido {
+  id                    String  @id @default(cuid())
+  pedidoId              String
+  variacaoId            String?
+  produtoId             String?
+  produtoNome           String
+  modelo                String
+  tamanho               String
+  quantidade            Int
+  precoUnitarioCentavos Int
+
+  pedido   Pedido    @relation(fields: [pedidoId], references: [id])
+  variacao Variacao? @relation(fields: [variacaoId], references: [id], onDelete: SetNull)
+
+  @@index([pedidoId])
+  @@index([variacaoId])
+}
+
+model Pagamento {
+  id            String                  @id @default(cuid())
+  pedidoId      String
+  provedor      ProvedorPagamento
+  idExterno     String?
+  metodo        FormaPagamento?
+  status        StatusRegistroPagamento @default(PENDENTE)
+  valorCentavos Int
+  // Dados para exibir ao comprador (Pix copia e cola, QR Code, link do checkout)
+  pixCopiaECola String?
+  pixQrBase64   String?
+  checkoutUrl   String?
+  expiraEm      DateTime?
+  observacao    String?
+  payloadBruto  Json?
+  criadoEm      DateTime                @default(now())
+  atualizadoEm  DateTime                @updatedAt
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id])
+
+  @@unique([provedor, idExterno])
+  @@index([pedidoId])
+}
+
+// Registro de eventos de webhook já processados (idempotência).
+model EventoWebhook {
+  id         String   @id @default(cuid())
+  provedor   String
+  chave      String
+  recebidoEm DateTime @default(now())
+
+  @@unique([provedor, chave])
+}
+
+model LogAdmin {
+  id         String   @id @default(cuid())
+  atleticaId String
+  usuarioId  String
+  acao       String
+  entidade   String
+  entidadeId String
+  detalhes   Json?
+  criadoEm   DateTime @default(now())
+
+  atletica Atletica     @relation(fields: [atleticaId], references: [id])
+  usuario  UsuarioAdmin @relation(fields: [usuarioId], references: [id])
+
+  @@index([atleticaId, criadoEm])
+}
+
+// Controle de tentativas (login e consulta de pedido). Fica no banco porque
+// na Vercel cada requisição pode cair em uma instância diferente.
+model LimiteTentativa {
+  chave        String    @id
+  tentativas   Int       @default(0)
+  janelaInicio DateTime  @default(now())
+  bloqueadoAte DateTime?
+}
